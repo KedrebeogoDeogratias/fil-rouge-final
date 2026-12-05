@@ -136,6 +136,7 @@ function productCard(product, index) {
     const promo = Number(product.promotionP) || 0;
     const stock = Number(product.stockP) || 0;
     const initial = String(product.designationP || '?').trim().charAt(0).toUpperCase();
+    const showCart = !isAdmin();
 
     const image = product.imageP
         ? `<img src="${esc(product.imageP)}" alt="" loading="lazy" referrerpolicy="no-referrer"
@@ -153,6 +154,18 @@ function productCard(product, index) {
             ? 'text-amber-300'
             : 'text-emerald-300';
 
+    const cartButton = showCart
+        ? stock > 0
+            ? `<button type="button" data-add-to-cart="${esc(product.id)}"
+                    class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-indigo-400/40 bg-gradient-to-r from-indigo-500/30 to-fuchsia-500/25 px-3 py-2.5 text-xs font-semibold text-white transition hover:border-indigo-300/60 hover:from-indigo-500/45 hover:to-fuchsia-500/35">
+                    Ajouter au panier
+                </button>`
+            : `<button type="button" disabled
+                    class="mt-4 inline-flex w-full cursor-not-allowed items-center justify-center rounded-xl border border-white/5 bg-white/[0.02] px-3 py-2.5 text-xs font-semibold text-slate-600">
+                    Rupture de stock
+                </button>`
+        : '';
+
     return `
         <article class="group glass card-hover reveal overflow-hidden rounded-3xl" style="animation-delay:${Math.min(index * 45, 400)}ms">
             <div class="relative aspect-[4/3] overflow-hidden">
@@ -169,15 +182,18 @@ function productCard(product, index) {
                     <p class="mt-0.5 text-[11px] text-slate-400">Réf. #${esc(product.id)}</p>
                 </div>
             </div>
-            <div class="flex items-end justify-between gap-3 p-4">
-                <div>
-                    <p class="text-[10px] uppercase tracking-[0.18em] text-slate-500">Prix HT</p>
-                    <p class="mt-0.5 font-display text-xl font-semibold text-white">${money.format(Number(product.prixHt) || 0)}</p>
+            <div class="p-4">
+                <div class="flex items-end justify-between gap-3">
+                    <div>
+                        <p class="text-[10px] uppercase tracking-[0.18em] text-slate-500">Prix HT</p>
+                        <p class="mt-0.5 font-display text-xl font-semibold text-white">${money.format(Number(product.prixHt) || 0)}</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-[10px] uppercase tracking-[0.18em] text-slate-500">Stock</p>
+                        <p class="mt-0.5 text-sm font-semibold ${stockClass}">${stock <= 0 ? 'Rupture' : `${stock} unités`}</p>
+                    </div>
                 </div>
-                <div class="text-right">
-                    <p class="text-[10px] uppercase tracking-[0.18em] text-slate-500">Stock</p>
-                    <p class="mt-0.5 text-sm font-semibold ${stockClass}">${stock <= 0 ? 'Rupture' : `${stock} unités`}</p>
-                </div>
+                ${cartButton}
             </div>
         </article>`;
 }

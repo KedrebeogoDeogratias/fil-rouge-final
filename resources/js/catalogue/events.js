@@ -22,6 +22,13 @@ import {
     resetProductForm,
     setAdminTab,
 } from './admin';
+import {
+    addToBasket,
+    renderCartPage,
+    removeFromBasket,
+    setBasketQty,
+    findBasketItem,
+} from './basket';
 import { PER_PAGE } from './constants';
 import { closeMobileMenu, setNavbarScrolled, toggleMobileMenu } from './nav';
 import { applyFilters, render } from './products';
@@ -29,7 +36,13 @@ import { els, state } from './state';
 import { closeConfirm } from './ui';
 import { debounce } from './utils';
 
-export function bindEvents() {
+/**
+ * Binds catalogue search, filters, chips, pagination, and add-to-cart.
+ * Returns immediately when `#grid` is missing, so the cart page can share this module.
+ */
+function bindCatalogueEvents() {
+    if (!els.grid) return;
+
     els.search.addEventListener('input', debounce(() => applyFilters(), 350));
     els.prixMin.addEventListener('input', debounce(() => applyFilters(), 400));
     els.prixMax.addEventListener('input', debounce(() => applyFilters(), 400));
@@ -73,24 +86,31 @@ export function bindEvents() {
         els.grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
 
+    els.grid.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-add-to-cart]');
+        if (!button) return;
+
+        const id = Number(button.dataset.addToCart);
+        const product = state.allProducts.find((item) => Number(item.id) === id)
+            || state.products.find((item) => Number(item.id) === id);
+
+        addToBasket(product);
+    });
+}
+
+/**
+ * Binds the admin panel: open and close, tabs, and product, category, and user actions.
+ * Returns immediately when `#admin` is missing.
+ */
+function bindAdminEvents() {
+    if (!els.admin) return;
+
     els.adminNav.addEventListener('click', openAdmin);
     els.adminLink.addEventListener('click', openAdmin);
     els.adminClose.addEventListener('click', closeAdmin);
     els.adminNavMobile.addEventListener('click', () => {
         closeMobileMenu();
         openAdmin();
-    });
-
-    window.addEventListener('scroll', setNavbarScrolled, { passive: true });
-    setNavbarScrolled();
-
-    els.mobileMenuButton.addEventListener('click', (event) => {
-        event.stopPropagation();
-        toggleMobileMenu();
-    });
-
-    window.matchMedia('(min-width: 1024px)').addEventListener('change', (event) => {
-        if (event.matches) closeMobileMenu();
     });
 
     document.querySelectorAll('[data-admin-tab]').forEach((button) => {
@@ -128,6 +148,46 @@ export function bindEvents() {
         const remove = event.target.closest('[data-delete-user]');
         if (remove) deleteUser(remove.dataset.deleteUser);
     });
+}
+
+/**
+ * Binds remove, increase, and decrease on the cart list, then redraws the page.
+ * Returns immediately when `#cart-list` is missing.
+ */
+function bindCartEvents() {
+    if (!els.cartList) return;
+
+    els.cartList.addEventListener('click', (event) => {
+        const remove = event.target.closest('[data-cart-remove]');
+        if (remove) {
+            removeFromBasket(remove.dataset.cartRemove);
+            renderCartPage();
+            return;
+        }
+
+        const inc = event.target.closest('[data-cart-inc]');
+        if (inc) {
+            const item = findBasketItem(inc.dataset.cartInc);
+            if (item) setBasketQty(item.id, item.qty + 1);
+            renderCartPage();
+            return;
+        }
+
+        const dec = event.target.closest('[data-cart-dec]');
+        if (dec) {
+            const item = findBasketItem(dec.dataset.cartDec);
+            if (item) setBasketQty(item.id, item.qty - 1);
+            renderCartPage();
+        }
+    });
+}
+
+/**
+ * Binds login, register, logout, and the user menu.
+ * Returns immediately when `#auth-modal` is missing.
+ */
+function bindAuthEvents() {
+    if (!els.authModal) return;
 
     document.querySelectorAll('[data-open-auth]').forEach((button) => {
         button.addEventListener('click', () => openAuth(button.dataset.openAuth));
@@ -151,13 +211,37 @@ export function bindEvents() {
     });
 
     els.userMenu.addEventListener('click', (event) => event.stopPropagation());
+}
+
+export function bindEvents() {
+    bindCatalogueEvents();
+    bindAdminEvents();
+    bindCartEvents();
+    bindAuthEvents();
+
+    window.addEventListener('scroll', setNavbarScrolled, { passive: true });
+    setNavbarScrolled();
+
+    if (els.mobileMenuButton) {
+        els.mobileMenuButton.addEventListener('click', (event) => {
+            event.stopPropagation();
+            toggleMobileMenu();
+        });
+    }
+
+    window.matchMedia('(min-width: 1024px)').addEventListener('change', (event) => {
+        if (event.matches) closeMobileMenu();
+    });
+
     document.addEventListener('click', () => {
-        els.userMenu.classList.add('hidden');
+        if (els.userMenu) els.userMenu.classList.add('hidden');
         closeMobileMenu();
     });
 
-    els.confirmOk.addEventListener('click', () => closeConfirm(true));
-    els.confirmCancel.addEventListener('click', () => closeConfirm(false));
+    if (els.confirmOk) {
+        els.confirmOk.addEventListener('click', () => closeConfirm(true));
+        els.confirmCancel.addEventListener('click', () => closeConfirm(false));
+    }
 
     document.querySelectorAll('[data-close-confirm]').forEach((element) => {
         element.addEventListener('click', () => closeConfirm(false));
@@ -166,9 +250,9 @@ export function bindEvents() {
     document.addEventListener('keydown', (event) => {
         if (event.key !== 'Escape') return;
 
-        if (!els.authModal.classList.contains('hidden')) closeAuth();
-        if (!els.confirmModal.classList.contains('hidden')) closeConfirm(false);
-        els.userMenu.classList.add('hidden');
+        if (els.authModal && !els.authModal.classList.contains('hidden')) closeAuth();
+        if (els.confirmModal && !els.confirmModal.classList.contains('hidden')) closeConfirm(false);
+        if (els.userMenu) els.userMenu.classList.add('hidden');
         closeMobileMenu();
     });
 }

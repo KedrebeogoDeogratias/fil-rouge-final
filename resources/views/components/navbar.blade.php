@@ -10,7 +10,7 @@
             </a>
 
             <nav class="hidden items-center gap-1 text-sm lg:flex" aria-label="Navigation principale">
-                <a href="#catalogue" class="rounded-lg px-3 py-2 text-slate-300 transition hover:bg-white/5 hover:text-white">Catalogue</a>
+                <a href="{{ url('/') }}#catalogue" class="rounded-lg px-3 py-2 text-slate-300 transition hover:bg-white/5 hover:text-white">Catalogue</a>
                 <button id="admin-nav" type="button" class="hidden items-center gap-2 rounded-lg px-3 py-2 text-indigo-200 transition hover:bg-white/5 hover:text-white">
                     <span class="h-1.5 w-1.5 rounded-full bg-indigo-400 shadow-[0_0_10px_2px_rgba(129,140,248,0.8)]"></span>
                     Administration
@@ -18,6 +18,18 @@
             </nav>
 
             <div class="flex shrink-0 items-center gap-2">
+                <a href="{{ route('cart') }}" id="cart-link"
+                    class="relative grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/5 text-slate-300 transition hover:border-indigo-400/40 hover:bg-white/10 hover:text-white"
+                    aria-label="Panier">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <path d="M6 6h15l-1.5 9h-12z" stroke-linejoin="round" />
+                        <path d="M6 6L5 3H2" stroke-linecap="round" stroke-linejoin="round" />
+                        <circle cx="9" cy="20" r="1" fill="currentColor" stroke="none" />
+                        <circle cx="18" cy="20" r="1" fill="currentColor" stroke="none" />
+                    </svg>
+                    <span id="cart-badge" class="absolute -right-1 -top-1 hidden min-w-5 rounded-full bg-indigo-500 px-1.5 py-0.5 text-center text-[10px] font-bold leading-none text-white">0</span>
+                </a>
+
                 <div class="hidden items-center gap-2 lg:flex">
                     <div id="auth-guest" class="flex items-center gap-2">
                         <button type="button" data-open-auth="login" class="btn-ghost">Connexion</button>
@@ -61,8 +73,17 @@
 
         <div id="mobile-menu" class="glass-strong absolute left-0 right-0 top-full z-50 mt-2 hidden rounded-2xl p-2 lg:hidden">
             <nav class="flex flex-col gap-0.5" aria-label="Navigation mobile">
-                <a href="#catalogue" data-close-mobile class="mobile-link">
+                <a href="{{ url('/') }}#catalogue" data-close-mobile class="mobile-link">
                     <span>Catalogue</span>
+                    <svg class="h-4 w-4 shrink-0 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </a>
+                <a href="{{ route('cart') }}" data-close-mobile class="mobile-link">
+                    <span class="flex items-center gap-2">
+                        Panier
+                        <span id="cart-badge-mobile" class="hidden min-w-5 rounded-full bg-indigo-500 px-1.5 py-0.5 text-center text-[10px] font-bold leading-none text-white">0</span>
+                    </span>
                     <svg class="h-4 w-4 shrink-0 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                         <path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
                     </svg>

@@ -11,22 +11,24 @@ export function renderAuth() {
     const logged = Boolean(user);
     const admin = logged && user.role === 'admin';
 
-    els.authGuest.classList.toggle('hidden', logged);
-    els.authUser.classList.toggle('hidden', !logged);
-    els.adminNav.classList.toggle('hidden', !admin);
-    els.adminNav.classList.toggle('inline-flex', admin);
-    els.adminNavMobile.classList.toggle('hidden', !admin);
-    els.adminLink.classList.toggle('hidden', !admin);
-    els.mobileAuthGuest.classList.toggle('hidden', logged);
+    els.authGuest?.classList.toggle('hidden', logged);
+    els.authUser?.classList.toggle('hidden', !logged);
+    els.adminNav?.classList.toggle('hidden', !admin);
+    els.adminNav?.classList.toggle('inline-flex', admin);
+    els.adminNavMobile?.classList.toggle('hidden', !admin);
+    els.adminLink?.classList.toggle('hidden', !admin);
+    els.mobileAuthGuest?.classList.toggle('hidden', logged);
 
     if (logged) {
-        els.userName.textContent = user.name || 'Utilisateur';
-        els.userEmail.textContent = user.email || '';
-        els.userRole.textContent = user.role === 'admin' ? 'Administrateur' : 'Membre';
-        els.userAvatar.textContent = String(user.name || '?').trim().charAt(0).toUpperCase();
+        if (els.userName) els.userName.textContent = user.name || 'Utilisateur';
+        if (els.userEmail) els.userEmail.textContent = user.email || '';
+        if (els.userRole) els.userRole.textContent = user.role === 'admin' ? 'Administrateur' : 'Membre';
+        if (els.userAvatar) {
+            els.userAvatar.textContent = String(user.name || '?').trim().charAt(0).toUpperCase();
+        }
     } else {
-        els.userMenu.classList.add('hidden');
-        els.admin.classList.add('hidden');
+        els.userMenu?.classList.add('hidden');
+        els.admin?.classList.add('hidden');
         closeMobileMenu();
     }
 }
@@ -42,6 +44,10 @@ export function setAuth(token, user) {
     }
 
     renderAuth();
+
+    if (els.grid) {
+        import('./products').then(({ render }) => render());
+    }
 }
 
 export async function restoreAuth() {

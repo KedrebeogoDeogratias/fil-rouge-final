@@ -25,6 +25,14 @@ export function cacheElements() {
     els.adminLink = el('admin-link');
     els.logoutButton = el('logout-button');
     els.navbar = el('navbar');
+    els.cartLink = el('cart-link');
+    els.cartBadge = el('cart-badge');
+    els.cartBadgeMobile = el('cart-badge-mobile');
+    els.cartPage = el('cart-page');
+    els.cartList = el('cart-list');
+    els.cartEmpty = el('cart-empty');
+    els.cartSummary = el('cart-summary');
+    els.cartTotal = el('cart-total');
     els.mobileMenuButton = el('mobile-menu-button');
     els.mobileMenu = el('mobile-menu');
     els.mobileMenuIconOpen = el('mobile-menu-icon-open');
