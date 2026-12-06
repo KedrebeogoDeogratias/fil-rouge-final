@@ -1,3 +1,4 @@
+import { persistBasket, renderCartPage, updateBasketBadge } from './basket';
 import { closeAdmin, openAdmin } from './admin';
 import { api } from './api';
 import { TOKEN_KEY } from './constants';
@@ -114,6 +115,12 @@ export async function handleLogin(event) {
         });
 
         setAuth(data.token, data.user);
+        
+        state.basket = data.basket;
+        persistBasket();
+        updateBasketBadge();
+        renderCartPage();
+
         els.loginForm.reset();
         closeAuth();
         toast(`Bienvenue, ${data.user.name || ''}`.trim());
@@ -161,12 +168,32 @@ export async function handleRegister(event) {
 }
 
 export async function handleLogout() {
+    const basket = state.basket.map((item) => ({
+        id: item.id,
+        qty: item.qty,
+    }));
+
     try {
-        await api('/logout', { method: 'POST' });
-    } catch {
-        // Le token est peut-être déjà expiré : on nettoie quand même la session.
+        await api('/logout', {
+            method: 'POST',
+            body: { basket },
+        });
+    } catch (error) {
+        if (error.status !== 401) {
+            toast('Déconnexion non confirmée. Réessaie dans un instant.', 'error');
+            return;
+        }
+
+        setAuth(null, null);
+        closeAdmin();
+        toast('Session expirée. La sauvegarde du panier n’a pas pu être confirmée.', 'error');
+        return;
     }
 
+    state.basket = [];
+    persistBasket();
+    updateBasketBadge();
+    renderCartPage();
     setAuth(null, null);
     closeAdmin();
     toast('Vous êtes déconnecté.');
